@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cât încasează PsyAI / lună</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--text:#f4f6ff;--muted:#9ba8c4;--line:#293653;--accent:#8b7cff;--warn:#ff8f86}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b2450 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:760px;margin:auto;padding:30px 18px 50px}h1{font-size:22px;letter-spacing:-.03em;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+.panel{background:#10192b;border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:16px}
+.big{flex-wrap:wrap;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--muted)}.big input{width:130px;background:transparent;border:0;border-bottom:2px dashed #465271;color:#fff;font:inherit;font-size:30px;font-weight:800;text-align:right;outline:0}
+.big input:focus{border-bottom-color:var(--accent)}
+.big input::-webkit-outer-spin-button,.big input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.big input{-moz-appearance:textfield}
+#rg{width:100%;margin-top:14px;accent-color:var(--accent)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chips button{background:#111a2d;border:1px solid var(--line);color:#d7def1;border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.opt{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:14px}.opt label{display:flex;align-items:center;gap:6px}.opt input{width:74px;background:#111a2d;border:1px solid var(--line);border-radius:8px;color:#fff;padding:4px 6px;font:inherit}
+details{margin-top:12px;color:var(--muted);font-size:12px}summary{cursor:pointer}
+.cards{display:grid;gap:12px}.card{background:linear-gradient(145deg,#192440,#111a2e);border:1px solid var(--line);border-radius:17px;padding:16px 18px}
+.card.best{border-color:#5c52b8}.card h2{font-size:15px;margin:0 0 10px}.card h2 small{color:var(--muted);font-weight:400;margin-left:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.who{color:var(--muted);font-size:12px}.amt{font-size:clamp(26px,6vw,34px);font-weight:800;letter-spacing:-.04em}.card.best .amt{color:#c9c2ff}.neg{color:var(--warn)!important}
+.small{color:var(--muted);font-size:12px;margin:10px 0 0}
+.tg{background:#222e49;border:1px solid var(--line);color:#e8ecfa;border-radius:11px;padding:8px 14px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.calc{margin-top:12px;overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:600}td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}tr.b td{font-weight:800;background:#141f36}td.e{color:var(--muted);font-size:12px}td.ok{background:#5c52b8;color:#fff;font-weight:800;border-radius:6px}
+.panel h2{font-size:17px;margin:0 0 8px}.panel ul{margin:0 0 10px;padding-left:18px;color:var(--muted);font-size:14px}.panel p{margin:0 0 10px;font-size:14px}.panel li b,.panel p b{color:var(--text)}
+.hint{color:var(--muted);font-size:12px;margin:12px 0 0;line-height:1.5}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.footer{color:var(--muted);text-align:center;font-size:12px;margin-top:28px}.footer a{color:#c9c2ff;text-decoration:none;font-weight:600}
+</style></head><body><main class="wrap">
+<h1>Cât încasează PsyAI, pe lună</h1><p class="sub">Brut, rămas după cheltuieli și suma pentru fiecare formator · fără taxe fiscale</p>
+
+<div class="panel">
+ <label class="big">Pachete vândute <input id="pk" type="number" min="0" step="1" value="5"> / lună</label>
+ <input id="rg" type="range" min="0" max="30" step="1" aria-label="Pachete vândute pe lună">
+ <div class="chips" id="chips"></div>
+ <div class="chips" id="offers" aria-label="Tip ofertă"></div>
+ <div class="opt">
+  <label>Preț mediu / pachet <input id="pr" type="number" min="0" step="10" value="400"> lei</label>
+  <label>Serii organizate / lună <input id="se" type="number" min="0" step="1" value="1"></label>
+  <label>Formatori <input id="nt" type="number" min="1" max="10" value="2"></label>
+  <label>Pregătire (ore / formator / workshop) <input id="pp" type="number" min="0" step="0.5" value="5"></label>
+  <label>Cheltuieli lunare <input id="co" type="number" min="0" step="50" value="0"> lei</label>
+ </div>
+ <details><summary>Durata unui pachet</summary>
+  <div class="opt"><label>Workshopuri / pachet <input id="ws" type="number" min="0" value="5"></label><label>Ore / workshop <input id="du" type="number" min="0" step="0.5" value="1.5"></label></div></details>
+</div>
+
+<div class="cards" id="out" aria-live="polite"></div>
+<div class="panel" id="reco" style="margin-top:16px"></div>
+<div class="panel" id="goalP"><label class="big">Vreau să ajung la <input id="tg" type="number" min="0" step="10" value="200"> lei brut / oră de muncă</label><div id="goalOut" style="margin-top:12px"></div></div>
+<footer class="footer">Implementat de <a href="https://www.linkedin.com/in/simionalexandrumihail/" target="_blank" rel="noopener noreferrer">Alex Simion</a></footer>
+</main><script>
+const $=i=>document.getElementById(i);
+const IDS=['pk','se','tg','pr','nt','pp','co','ws','du'],KEY='psyaiSimplu',OFFERS=[['Standard',500],['Promoțional',400],['Clienți vechi',350]];
+const nf=new Intl.NumberFormat('ro-RO',{maximumFractionDigits:0}),n1=new Intl.NumberFormat('ro-RO',{maximumFractionDigits:1});
+const f=x=>(Math.round(x)<0?'−':'')+nf.format(Math.abs(Math.round(x)))+' lei';
+const f1=x=>n1.format(x)+' lei',fh=x=>n1.format(x)+' h';
+const v=id=>{const x=parseFloat($(id).value);return isFinite(x)&&x>0?x:0};
+let open=false;
+
+function calc(){
+ const pk=v('pk'),se=v('se'),pr=v('pr'),nt=Math.max(1,Math.round(v('nt'))),pp=v('pp'),co=v('co'),ws=v('ws'),du=v('du');
+ const rev=pk*pr,profit=rev-co,teach=se*ws*du,prep=se*ws*pp,hf=teach+prep,ht=hf*nt;
+ return{pk,se,pr,nt,pp,co,ws,du,rev,profit,teach,prep,hf,ht,perH:ht>0?rev/ht:0,hp:nt*ws*(du+pp)};
+}
+function render(){
+ const c=calc(),o=$('out');
+ const neg=c.profit<0?' neg':'';
+ let h=`<div class="card best"><h2>Încasări brute<small>pe lună, înainte de cheltuieli</small></h2><div class="amt">${f(c.rev)}</div><p class="small">${c.pk} pachete × ${f(c.pr)}</p></div>
+ <div class="card"><h2>Rămân după cheltuieli</h2><div class="amt${neg}">${f(c.profit)}</div><p class="small">${f(c.rev)} − ${f(c.co)} cheltuieli</p></div>
+ <div class="card"><h2>Revine fiecărui formator<small>împărțire egală la ${c.nt}</small></h2><div class="two"><div><div class="who">Brut</div><div class="amt">${f(c.rev/c.nt)}</div></div><div><div class="who">După cheltuieli</div><div class="amt${neg}">${f(c.profit/c.nt)}</div></div></div></div>
+ <div class="card"><h2>Efortul<small>${c.se} ${c.se===1?'serie':'serii'} de ${c.ws} workshopuri pe lună</small></h2><div class="two"><div><div class="who">Ore / formator</div><div class="amt">${fh(c.hf)}</div></div><div><div class="who">Brut pe oră de muncă</div><div class="amt">${c.ht>0?f1(c.perH):'—'}</div></div></div>
+ <p class="small">${fh(c.teach)} predare + ${fh(c.prep)} pregătire per formator · ${fh(c.ht)} împreună</p>
+ <button class="tg" type="button" aria-expanded="${open}" style="margin-top:12px">${open?'Ascunde calculul':'Vezi calculul'}</button>`;
+ if(open){const R=(a,b,e,bold)=>`<tr${bold?' class="b"':''}><td>${a}</td><td class="r">${b}</td><td class="e">${e}</td></tr>`;
+  h+=`<div class="calc"><table><thead><tr><th>Pas</th><th class="r">Valoare</th><th>De ce</th></tr></thead><tbody>`+
+  R('Pachete vândute',c.pk,'Introdus sus.')+R('× Preț pachet',f(c.pr),'Introdus sus.')+R('= Încasări brute',f(c.rev),'Pachete × preț.',1)+
+  R('− Cheltuieli lunare',f(-c.co),'Introdus sus.')+R('= Rămân după cheltuieli',f(c.profit),'Brut − cheltuieli.',1)+
+  R('÷ Formatori',c.nt,'Împărțire egală.')+R('= Per formator (brut / după cheltuieli)',f(c.rev/c.nt)+' / '+f(c.profit/c.nt),'',1)+
+  R('Serii organizate',c.se,'Pregătirea și predarea se fac o dată pe serie (grup), nu pentru fiecare pachet vândut.')+R('Ore predare / formator',fh(c.teach),`${c.se} ${c.se===1?'serie':'serii'} × ${c.ws} workshopuri × ${n1.format(c.du)} h`)+R('Ore pregătire / formator',fh(c.prep),`${c.se} ${c.se===1?'serie':'serii'} × ${c.ws} workshopuri × ${n1.format(c.pp)} h pregătire fiecare`)+
+  R('Ore echipă',fh(c.ht),`${c.nt} formatori × (predare + pregătire)`)+R('= Brut pe oră de muncă',c.ht>0?f1(c.perH):'—','Încasări brute ÷ ore echipă.',1)+`</tbody></table></div>`}
+ h+='</div>';o.innerHTML=h;o.querySelector('.tg').onclick=()=>{open=!open;render()};
+ reco(c);goal(c);sync();
+}
+function reco(c){
+ const el=$('reco');
+ if(!(c.pr>0)){el.innerHTML='<h2>Ce înseamnă</h2><p>Introdu un preț mai mare de 0 ca să vezi estimările.</p>';return}
+ const up=Math.ceil,pr=c.pr,li=[];
+ li.push(`O serie cere <b>${fh(c.hp)}</b> de muncă (toți formatorii): ${c.ws} workshopuri × (${n1.format(c.du)} h predare + ${n1.format(c.pp)} h pregătire) × ${c.nt} formatori. `+(c.ht>0?`Cu ${c.se} ${c.se===1?'serie':'serii'} și ${c.pk} pachete vândute: <b>${f1(c.perH)}</b> brut pe oră.`:'Nu ai nicio serie organizată, deci nu se calculează încasarea pe oră.'));
+ li.push(`Orele depind de serii, nu de pachete vândute: încă un pachet în aceeași serie adaugă ${f(pr)} fără ore în plus, iar o serie nouă adaugă ${fh(c.hp)}.`);
+ li.push(c.co>0?`Cheltuielile de ${f(c.co)} se acoperă de la <b>${up(c.co/pr)}</b> pachete pe lună.`:'Nu ai introdus cheltuieli: tot ce se încasează apare ca rămas.');
+ li.push(`Pentru <b>5.000 lei brut</b> pe lună: ${up(5000/pr)} pachete (dacă încap în seriile organizate). Pentru <b>5.000 lei rămași</b> după cheltuieli: ${up((5000+c.co)/pr)} pachete.`);
+ li.push(`Pentru <b>2.500 lei brut fiecărui formator</b>: ${up(2500*c.nt/pr)} pachete pe lună.`);
+ const rows=OFFERS.map(([n,p])=>`<tr><td>${n}</td><td class="r">${f(p)}</td><td class="r">${f(c.pk*p)}</td><td class="r">${f(c.pk*p/c.nt)}</td><td class="r">${c.ht>0?f1(c.pk*p/c.ht):'—'}</td></tr>`).join('');
+ el.innerHTML=`<h2>Ce înseamnă</h2><ul>${li.map(x=>'<li>'+x+'</li>').join('')}</ul>
+ <p>La ${c.pk} pachete, în funcție de ofertă:</p><div class="calc"><table><thead><tr><th>Ofertă</th><th class="r">Preț</th><th class="r">Brut / lună</th><th class="r">Brut / formator</th><th class="r">Brut / oră</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <p class="hint">Sumele sunt brute, fără taxe fiscale. Vânzările nu sunt recurente în fiecare lună, deci verifică și lunile fără serii sau fără pachete vândute.</p>`;
+}
+function goal(c){
+ const T=v('tg'),el=$('goalOut');
+ if(!(T>0)){el.innerHTML='<p>Introdu o țintă mai mare de 0.</p>';return}
+ const COLS=[5,10,15,20,30],li=[],nb=x=>n1.format(x);
+ const prices=[...OFFERS];if(c.pr>0&&!OFFERS.some(o=>o[1]===c.pr))prices.push(['Prețul introdus',c.pr]);
+ const rows=prices.map(([n,p])=>`<tr><td>${n} · ${f(p)}</td>${COLS.map(k=>{const h=k*p/c.hp;return`<td class="r${h>=T?' ok':''}">${nb(h)}</td>`}).join('')}<td class="r"><b>${Math.ceil(T*c.hp/p-1e-9)}</b></td></tr>`).join('');
+ if(c.pk>0&&c.ht>0){const np=T*c.ht/c.pk;li.push(`Cu ${c.pk} pachete în ${c.se} ${c.se===1?'serie':'serii'}, prețul mediu ar trebui să fie <b>${f(np)}</b> / pachet (acum ${f(c.pr)}). Singur, prețul nu e o soluție realistă dacă diferența e mare: grupul mai mare sau mai puține ore sunt pârghiile.`)}
+ if(c.rev>0&&c.se>0&&c.ws*c.du>0){const mx=(c.rev/T)/c.nt/c.se/c.ws-c.du;
+  li.push(mx>0?`La încasările actuale, pregătirea ar trebui să fie de cel mult <b>${nb(mx)} h</b> pe workshop pentru fiecare formator (acum ${nb(c.pp)} h).`:`Chiar fără pregătire, doar predarea (${fh(c.teach)} / formator) dă ${nb(c.rev/(c.nt*c.teach))} lei/oră la încasările actuale, sub ținta de ${nb(T)}.`)}
+ if(c.nt>1&&c.pr>0&&c.ws*(c.du+c.pp)>0){const h1=c.ws*(c.du+c.pp);li.push(`Dacă un singur formator ar pregăti și preda (${fh(h1)} / serie, în loc de ${fh(c.hp)}), ar trebui încasat ${f(T*h1)} pe serie: ${Math.ceil(T*h1/c.pr-1e-9)} pachete la ${f(c.pr)}.`)}
+ el.innerHTML=`<p>Brut pe oră de muncă, pentru <b>o serie</b> (${fh(c.hp)}: ${c.nt} formatori × ${c.ws} workshopuri × (${nb(c.du)} h predare + ${nb(c.pp)} h pregătire)). Evidențiate cu violet, combinațiile care ating <b>${nb(T)} lei / oră</b>. Orele nu cresc cu numărul de pachete din serie, deci toate seriile au același tabel.</p>
+ <div class="calc"><table><thead><tr><th>Preț / pachet</th>${COLS.map(k=>`<th class="r">${k} pachete</th>`).join('')}<th class="r">Minim pentru țintă</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <ul style="margin-top:12px">${li.map(x=>'<li>'+x+'</li>').join('')}</ul>
+ <p class="hint">Calculul presupune că toate pachetele dintr-o serie încap în același grup. Verifică ce mărime de grup e realistă înainte să te bazezi pe coloanele mari.</p>`;
+}
+/* salvare locală */
+let sv=null;try{sv=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!sv&&String(window.name).startsWith('psy:'))try{sv=JSON.parse(window.name.slice(4))}catch(e){}
+if(sv)IDS.forEach(i=>{if(sv[i]!=null)$(i).value=sv[i]});
+const chips=$('chips');[1,3,5,10,20].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x+(x===1?' pachet':' pachete');b.dataset.v=x;b.onclick=()=>{$('pk').value=x;render()};chips.append(b)});
+const offs=$('offers');OFFERS.forEach(([n,p])=>{const b=document.createElement('button');b.type='button';b.textContent=n+' · '+p+' lei';b.dataset.v=p;b.onclick=()=>{$('pr').value=p;render()};offs.append(b)});
+function sync(){const k=v('pk');$('rg').value=Math.min(k,30);
+ chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===k));
+ offs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v('pr')));
+ const js=JSON.stringify(Object.fromEntries(IDS.map(i=>[i,$(i).value])));window.name='psy:'+js;try{localStorage.setItem(KEY,js)}catch(e){}}
+$('rg').oninput=()=>{$('pk').value=$('rg').value;render()};
+IDS.forEach(i=>$(i).oninput=render);render();
+</script></body></html>
